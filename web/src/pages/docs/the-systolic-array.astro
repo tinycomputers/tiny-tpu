@@ -262,10 +262,15 @@ const skewTable = [
                 <td class="cyc-num">3</td>
                 <td>Final partial sums propagate to the south edge</td>
               </tr>
+              <tr>
+                <td>Final latch</td>
+                <td class="cyc-num">1</td>
+                <td><code>done</code> is high; C[3][3] is written to the result buffer</td>
+              </tr>
               <tr class="total-row">
                 <td><strong>Total</strong></td>
-                <td class="cyc-num"><strong>14</strong></td>
-                <td>Matches <code>golden.py expected_cycles()</code></td>
+                <td class="cyc-num"><strong>15</strong></td>
+                <td>Matches <code>golden.py expected_result_cycles()</code></td>
               </tr>
             </tbody>
           </table>

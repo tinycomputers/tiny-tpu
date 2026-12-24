@@ -115,7 +115,8 @@ export interface CycleState {
   readonly southOutputs: readonly SouthOutput[];
   /**
    * True on the single cycle where the hardware done signal is asserted.
-   * At this point all 16 result elements are captured and fsmState === "DONE".
+   * fsmState === "DONE" and 15 of the 16 result elements are captured; C[3][3]
+   * is captured on the next cycle, so run() returns one more entry after this one.
    * For N=4 this fires 14 cycles after start (matches golden.py expected_cycles()).
    */
   readonly done: boolean;

@@ -40,7 +40,7 @@ def to_q(x: float, frac_bits: int = 0) -> np.int8:
 
 def expected_cycles() -> int:
     """
-    Cycle count for the 4×4 physical array to fully drain any matmul.
+    Cycles from start to `done` for the 4×4 physical array, for any matmul.
 
     The drain is always governed by the PHYSICAL array dimensions, not the
     logical matrix size (smaller matrices are zero-padded to 4×4).
@@ -54,6 +54,8 @@ def expected_cycles() -> int:
 
     Total: 4 + 7 + 3 = 14 cycles.
 
+    The result is complete one cycle later: see expected_result_cycles().
+
     This constant is used by cocotb tests to assert the hardware finishes exactly
     on time - it must NOT change with matrix content.
     """
@@ -62,6 +64,16 @@ def expected_cycles() -> int:
     stream = N_PHYS + (N_PHYS - 1)  # activation cols + skew pipeline fill
     drain  = N_PHYS - 1        # psum propagation through bottom row
     return load + stream + drain  # 14
+
+
+def expected_result_cycles() -> int:
+    """
+    Cycles from start until all 16 result elements are in c_buf.
+
+    One more than expected_cycles(): the last element, C[3][3], is latched on the
+    cycle after `done` rises. This is the cost of a full matmul.
+    """
+    return expected_cycles() + 1  # 15
 
 
 # ---------------------------------------------------------------------------
@@ -113,6 +125,11 @@ def test_golden_basic():
 def test_expected_cycles():
     """expected_cycles() returns 14 for the fixed 4×4 physical array."""
     assert expected_cycles() == 14
+
+
+def test_expected_result_cycles():
+    """The full result is ready 15 cycles after start."""
+    assert expected_result_cycles() == 15
 
 
 def test_shape_mismatch():

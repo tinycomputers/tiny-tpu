@@ -4,11 +4,11 @@
 //   LOAD_WEIGHTS : 4 cycles   (load_cyc 0..3)
 //   STREAM       : 7 cycles   (stream_cyc 0..6; row i active for cycs i..i+N-1)
 //   DRAIN        : 3 cycles   (drain_cyc 0..2)
-//   Total        : 14 cycles
+//   Total        : 14 cycles from start to done
 //
-// done is asserted combinatorially during the LAST drain cycle (drain_cyc==N-2).
-// This makes done observable on the same posedge that captures the last result,
-// so expected_cycles() = 14 measures cycles from start posedge to done posedge.
+// done is registered: it rises on the posedge that ends the last drain cycle
+// (drain_cyc==N-2), 14 cycles after the start posedge. C[N-1][N-1] is latched one
+// cycle later, so the full result is ready after 15 cycles (see tiny_tpu_top.sv).
 //
 // Activation skew (diagonal stagger):
 //   a_buf[i][k] stores A^T[i][k] = A[k][i].  Row i drives a_buf[i][stream_cyc-i]
@@ -138,8 +138,8 @@ module controller #(
     assign stream_cyc_out = stream_cyc;
     assign drain_cyc_out  = drain_cyc;
     assign fsm_state      = state;
-    // done is registered so it is stable (and c_buf fully settled) at the
-    // FallingEdge after the posedge that completes the last drain cycle.
+    // done is registered: it rises on the posedge that completes the last drain
+    // cycle. At that point c_buf holds every element except C[N-1][N-1].
     logic done_r;
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) done_r <= 1'b0;

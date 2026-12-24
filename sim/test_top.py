@@ -9,13 +9,16 @@ matmul_random_20   - 20 random 4×4 matmuls (int8 inputs); each result must
 cycle_count_matches - one fixed matmul; verifies done asserts exactly at
                       expected_cycles() = 14 clock cycles after start.
 
+result_ready_cycle  - c_buf holds 15 of the 16 elements when done rises, and all
+                      16 at expected_result_cycles() = 15 cycles after start.
+
 Result capture timing
 ---------------------
 The systolic array computes (a_buf^T @ B) where a_buf stores A transposed.
 tiny_tpu_top handles the transpose internally, so the test just loads A and B
 normally and expects c_buf to equal A @ B.
 
-psum_south[j] carries C[r][j] at relative stream/drain cycle r+j+(N-1).
+psum_south[j] carries C[r][j] one cycle after its last MAC in row N-1.
 tiny_tpu_top's always_ff latches each element at the right cycle.
 
 Cocotb timing note (same as test_pe.py and test_systolic_array.py)
@@ -32,7 +35,7 @@ from cocotb.triggers import FallingEdge, RisingEdge
 import sys
 import os
 sys.path.insert(0, os.path.dirname(__file__))
-from golden import matmul_golden, expected_cycles
+from golden import matmul_golden, expected_cycles, expected_result_cycles
 
 N = 4
 SEED = 42
@@ -176,3 +179,43 @@ async def cycle_count_matches(dut):
     got = read_c_buf(dut)
     expected = matmul_golden(A, B)
     np.testing.assert_array_equal(got, expected, err_msg="I@I should equal I")
+
+
+@cocotb.test()
+async def result_ready_cycle(dut):
+    """
+    The full result must be ready exactly expected_result_cycles()=15 cycles after start.
+
+    Every element of C is nonzero and c_buf is reset to zero, so an element that has
+    not been latched yet cannot match by accident.
+    """
+    cocotb.start_soon(Clock(dut.clk, 10, unit="ns").start())
+    await reset_dut(dut)
+
+    A = np.full((N, N), 3, dtype=np.int8)
+    B = np.full((N, N), 5, dtype=np.int8)
+    expected = matmul_golden(A, B)
+
+    for i in range(N):
+        for j in range(N):
+            dut.a_in[i][j].value = to_uv(int(A[i, j]), 8)
+            dut.b_in[i][j].value = to_uv(int(B[i, j]), 8)
+
+    dut.start.value = 1
+    await RisingEdge(dut.clk)
+    await FallingEdge(dut.clk)
+    dut.start.value = 0
+
+    for _ in range(expected_cycles()):
+        await RisingEdge(dut.clk)
+        await FallingEdge(dut.clk)
+
+    assert dut.done.value == 1, "done must be high at expected_cycles()"
+    missing = np.argwhere(read_c_buf(dut) != expected).tolist()
+    assert missing == [[N - 1, N - 1]], f"at done, only C[3][3] may be missing: {missing}"
+
+    for _ in range(expected_result_cycles() - expected_cycles()):
+        await RisingEdge(dut.clk)
+        await FallingEdge(dut.clk)
+
+    np.testing.assert_array_equal(read_c_buf(dut), expected)
