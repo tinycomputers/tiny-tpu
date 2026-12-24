@@ -110,14 +110,17 @@ The core insight: Verilator and Emscripten, chained together, turn synthesizable
 
 ## 💎 Hardware Specs
 
-A 4×4 weight-stationary systolic array computes `C = A · B` for signed int8 matrices in **14 clock cycles**:
+A 4×4 weight-stationary systolic array computes `C = A · B` for signed int8 matrices in **15 clock cycles**:
 
 | Phase | Cycles | Timeline | What happens |
 |:---|:---:|:---|:---|
-| `LOAD_WEIGHTS` | 4 | `████░░░░░░░░░░` | Matrix B loaded column-by-column into the PE grid as stationary weights |
-| `STREAM` | 7 | `███████░░░░░░░` | Matrix A streams from the west edge with diagonal row-skew; MACs fire each cycle |
-| `DRAIN` | 3 | `███░░░░░░░░░░░` | Final partial sums propagate out the south edge to the result buffer |
-| **Total** | **14** | `██████████████` | **C = A · B complete. Signed int8 inputs, 32-bit accumulation.** |
+| `LOAD_WEIGHTS` | 4 | `████░░░░░░░░░░░` | Matrix B loaded column-by-column into the PE grid as stationary weights |
+| `STREAM` | 7 | `░░░░███████░░░░` | Matrix A streams from the west edge with diagonal row-skew; MACs fire each cycle |
+| `DRAIN` | 3 | `░░░░░░░░░░░███░` | Final partial sums propagate out the south edge to the result buffer |
+| Final latch | 1 | `░░░░░░░░░░░░░░█` | The last element, `C[3][3]`, is written to the result buffer |
+| **Total** | **15** | `███████████████` | **C = A · B complete. Signed int8 inputs, 32-bit accumulation.** |
+
+The `done` signal pulses at cycle 14, when 15 of the 16 results are stored. Read the result buffer from cycle 15.
 
 **The MAC equation executed by every PE, every cycle:**
 
@@ -267,7 +270,7 @@ tiny-tpu/
 | Doc | What it covers |
 |:---|:---|
 | [How it works](https://tiny-tpu.vercel.app/docs/how-it-works) | The full RTL to Verilator to WASM to browser pipeline. Why the browser runs real compiled hardware, not a JavaScript reimplementation. |
-| [The systolic array](https://tiny-tpu.vercel.app/docs/the-systolic-array) | Weight-stationary dataflow, the diagonal skew, the 14-cycle budget, and why TPUs use this structure. |
+| [The systolic array](https://tiny-tpu.vercel.app/docs/the-systolic-array) | Weight-stationary dataflow, the diagonal skew, the 15-cycle budget, and why TPUs use this structure. |
 | [Architecture](https://tiny-tpu.vercel.app/docs/architecture) | Monorepo layout, the CycleState data contract, build flow, and key design decisions. |
 
 ---

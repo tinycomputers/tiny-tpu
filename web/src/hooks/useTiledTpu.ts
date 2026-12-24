@@ -35,7 +35,7 @@ export interface TiledPass {
   readonly aFlat: readonly number[];
   /** 4×4 B sub-tile that was loaded as stationary weights (flat row-major). */
   readonly bFlat: readonly number[];
-  /** Per-cycle RTL state snapshots from run() - typically 14–15 entries. */
+  /** Per-cycle RTL state snapshots from run() - 15 entries. */
   readonly states: readonly CycleState[];
   /** 4×4 partial result from this single RTL pass (flat row-major, int32). */
   readonly result: readonly number[];

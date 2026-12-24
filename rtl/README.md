@@ -76,7 +76,10 @@ LOAD_WEIGHTS : N       = 4 cycles
 STREAM       : N+(N-1) = 7 cycles
 DRAIN        : N-1     = 3 cycles
 ─────────────────────────────────
-TOTAL        :           14 cycles
+`done` pulses:           14 cycles after start
+Final latch  : 1       = 1 cycle   (C[3][3] enters c_buf)
+─────────────────────────────────
+RESULT READY :           15 cycles
 ```
 
 ---
@@ -166,7 +169,7 @@ FSM states: `IDLE(0)` → `LOAD_WEIGHTS(1)` → `STREAM(2)` → `DRAIN(3)` → `
 | `LOAD_WEIGHTS` | N=4 | `load_weight=1`; `weight_col[i]=b_buf[i][load_cyc]` each cycle |
 | `STREAM` | 2N-1=7 | Activations fed with diagonal skew; `act_west[i]=a_buf[i][stream_cyc-i]` |
 | `DRAIN` | N-1=3 | `act_west=0`; psums propagate to bottom edge |
-| Total | 14 | Matches `golden.py expected_cycles()` |
+| Total | 14 | Start to `done`; matches `golden.py expected_cycles()` |
 
 **Activation skew:** `a_buf` stores `A^T` (`a_buf[k][r]=A[r][k]`). Row `k` drives
 `a_buf[k][stream_cyc-k]` for `stream_cyc ∈ [k, k+N-1]`, else 0.  With `a_buf=A^T`,
@@ -188,7 +191,7 @@ after the last drain step (`drain_cyc == N-2`).
 |------|-----|-------|-------------|
 | `a_in[N][N]` | in | `N²×DATA_W` | Matrix A (natural order) |
 | `b_in[N][N]` | in | `N²×DATA_W` | Matrix B |
-| `c_buf[N][N]` | out | `N²×ACC_W` | Result C = A @ B, valid after `done` + 1 cycle |
+| `c_buf[N][N]` | out | `N²×ACC_W` | Result C = A @ B, complete one cycle after `done` (cycle 15) |
 | `done` | out | 1 | Registered pulse; fires 14 cycles after `start` |
 | `dbg_fsm_state` | out | 3 | Controller FSM state |
 | `dbg_weight[N][N]` | out | `N²×DATA_W` | PE weight registers |

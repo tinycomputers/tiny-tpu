@@ -26,6 +26,8 @@ jobs:
 
       - name: Set up Emscripten
         uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: 6.0.13
 
       - name: Build WASM
         run: bash wasm/build.sh

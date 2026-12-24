@@ -3,17 +3,18 @@
 // Usage:
 //   1. Set a_in[i][j] = A[i][j] and b_in[i][j] = B[i][j].
 //   2. Pulse start=1 for one cycle.
-//   3. Wait for done=1 (fires during the last drain cycle, 14 cycles after start
-//      for a 4×4 array - matches golden.py expected_cycles()).
-//   4. Read c_buf[i][j] = (A @ B)[i][j].
+//   3. Wait for done=1 (14 cycles after start for a 4×4 array - matches
+//      golden.py expected_cycles()).
+//   4. Wait one more cycle, in which C[N-1][N-1] is latched (15 cycles in total).
+//   5. Read c_buf[i][j] = (A @ B)[i][j].
 //
 // Result capture timing:
 //   The systolic array computes (a_buf^T @ B).  Storing a_buf[k][r] = A[r][k]
 //   (A transposed) makes the array compute A @ B.
 //
-//   psum_south[j] carries C[r][j] at stream_cyc = r+j+(N-1)  (for r+j ≤ N-1)
-//   and at drain_cyc = r+j-N  (for r+j ≥ N).
-//   c_buf[r][j] is latched exactly once when its window opens.
+//   psum_south[j] carries C[r][j] at stream_cyc = r+j+N  (for r+j ≤ N-2)
+//   and at drain_cyc = r+j-(N-1)  (for N-1 ≤ r+j ≤ 2N-3).
+//   C[N-1][N-1] arrives one cycle after DRAIN ends and is latched while done=1.
 
 `default_nettype none
 
@@ -110,10 +111,10 @@ module tiny_tpu_top #(
     // -----------------------------------------------------------------------
     // Result capture
     //
-    // c_buf[r][j] = psum_south[j] captured when the effective stream/drain
-    // cycle equals r + j + (N-1):
-    //   STREAM: stream_cyc == r+j+(N-1)   for r+j <= N-1
-    //   DRAIN:  drain_cyc  == r+j-N       for r+j >= N
+    // c_buf[r][j] = psum_south[j] captured when:
+    //   STREAM: stream_cyc == r+j+N       for r+j <= N-2
+    //   DRAIN:  drain_cyc  == r+j-(N-1)   for N-1 <= r+j <= 2N-3
+    //   done:   the cycle after DRAIN     for r+j == 2N-2
     //
     // These are pre-posedge values of the controller counters (registered).
     // -----------------------------------------------------------------------

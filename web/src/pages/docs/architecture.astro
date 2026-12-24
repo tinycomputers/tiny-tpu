@@ -327,7 +327,7 @@ cd web && pnpm lint && pnpm typecheck && pnpm build</pre>
           <div class="decision">
             <div class="decision-title">Run-once, not per-frame</div>
             <p>
-              <code>sim.run()</code> steps the WASM through the full 14-cycle matmul
+              <code>sim.run()</code> steps the WASM through the full 15-cycle matmul
               and returns the complete <code>CycleState[]</code> array once. The
               visualizer animates by indexing into this pre-computed array. The WASM
               does not execute on every animation frame. This decouples rendering

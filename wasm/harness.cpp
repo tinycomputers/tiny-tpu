@@ -305,7 +305,7 @@ public:
     // -----------------------------------------------------------------------
     val run() {
         val states = val::array();
-        // Safety bound: 4+7+3+1(done)+1(extra) = 16 per run, guard at 200
+        // 4+7+3 to done, +1 for the last capture = 15 per run; guard at 200
         for (int guard = 0; guard < 200; ++guard) {
             val s = step();
             states.call<void>("push", s);

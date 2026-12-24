@@ -120,9 +120,10 @@ the result buffer. There is exactly one valid cycle per output element per colum
 
 ### `done` - `boolean`
 
-`true` on the single cycle where the hardware `done` signal is asserted. At this
-point all 16 output elements are captured in the result buffer and `fsmState` is
-reported as `"DONE"`.
+`true` on the single cycle where the hardware `done` signal is asserted, reported
+with `fsmState` `"DONE"`. At this point 15 of the 16 output elements are in the result
+buffer. The last one, `C[3][3]`, is captured on the next cycle, so `run()` returns one
+more entry after this one.
 
 **Hardware source:** The registered `done` output of `tiny_tpu_top`. For N=4, this
 fires 14 cycles after `start` (matching `golden.py`'s `expected_cycles()`).
@@ -162,7 +163,9 @@ fires 14 cycles after `start` (matching `golden.py`'s `expected_cycles()`).
 | STREAM         | 7      | `"STREAM"`                |
 | DRAIN          | 2      | `"DRAIN"`                 |
 | Done assertion | 1      | `"DONE"` (harness-derived)|
-| **Total**      | **14** | matches `expected_cycles()`|
+| **Start to `done`** | **14** | matches `expected_cycles()`|
+| Final latch    | 1      | `"IDLE"` (`C[3][3]` captured) |
+| **Full result** | **15** | matches `expected_result_cycles()`; length of `run()` |
 
 The DRAIN phase is 3 hardware cycles (drain_cyc 0–2), but `done` fires on the last
 one (drain_cyc == N−2 == 2), so the harness reports it as `"DONE"` rather than
