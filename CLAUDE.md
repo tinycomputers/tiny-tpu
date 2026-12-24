@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-**Always read `CONTEXT.md` before any task.**
+Before any task, read `README.md` and `rtl/README.md`, plus `docs/STATE_SCHEMA.md` if you touch the harness or the UI. If your checkout has a local `CONTEXT.md` (gitignored, so usually absent), read that too.
 
 ---
 
