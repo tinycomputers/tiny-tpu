@@ -1,7 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="6" fill="#141414"/>
-  <rect x="6" y="6" width="8" height="8" rx="1" fill="#89dc52"/>
-  <rect x="18" y="6" width="8" height="8" rx="1" fill="#4b9ef5"/>
-  <rect x="6" y="18" width="8" height="8" rx="1" fill="#4b9ef5"/>
-  <rect x="18" y="18" width="8" height="8" rx="1" fill="#52d695"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="TinyTPU"><title>TinyTPU</title><rect width="64" height="64" rx="14" fill="#a6e3d1"/><g transform="translate(12.39 10.88) scale(0.7543)"><path fill="#17292e" d="M12 0H28V14H46V29H28V35A4 4 0 0 0 32 39H33V56H32A20 20 0 0 1 12 36V29H0V14H12Z"/><path fill="#17292e" d="M38 42H52V56H38Z"/></g></svg>
