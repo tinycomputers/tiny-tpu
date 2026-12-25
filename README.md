@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="web/public/favicon.svg" alt="TinyTPU" width="88" height="88" />
+  <img src="web/public/logo.svg" alt="TinyTPU logo" width="88" height="88" />
 
   <h1>TinyTPU</h1>
 
