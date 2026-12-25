@@ -299,14 +299,17 @@ tiny-tpu/
 
 ---
 
-## 🧬 The Tiny Series
+## 🧬 The Tiny series
 
-> Invisible systems, made watchable, with the real implementation underneath.
+Part of [Tiny Computers](https://tinycomputers.vercel.app): real chips and the software that drives them, rebuilt small enough to read.
 
-| # | Project | Description | Status |
-|:---:|:---|:---|:---:|
-| 1 | **TinyGPU** | A Python simulator for parallel GPU execution | ✅ Shipped |
-| 2 | **TinyTPU** | This project, a minimal weight-stationary systolic array | ✅ Shipped |
+| Project | What it is | Try it |
+|:---|:---|:---|
+| [**tiny-gpu**](https://github.com/tinycomputers/tiny-gpu) | A GPU simulator in Python: threads, registers and memory you can watch | [Demo](https://tinycomputers.github.io/tiny-gpu/) |
+| [**tiny-tpu**](https://github.com/tinycomputers/tiny-tpu) (this one) | A 4×4 systolic array in SystemVerilog, running in the browser | [Visualizer](https://tiny-tpu.vercel.app/app) |
+| [**tiny-cpu**](https://github.com/tinycomputers/tiny-cpu) | A RISC-V CPU, single-cycle and five-stage pipelined, that you can stop at any clock | [Visualizer](https://tiny-cpu.vercel.app/app) |
+| [**tiny-attention**](https://github.com/tinycomputers/tiny-attention) | A FlashAttention engine in SystemVerilog, checked against a reference model | [Visualizer](https://tiny-attention.vercel.app/app) |
+| [**tiny-compiler**](https://github.com/tinycomputers/tiny-compiler) | One tensor program, compiled for tiny-gpu and tiny-tpu | [Compiler Explorer](https://tiny-compiler.vercel.app/app) |
 
 ---
 
